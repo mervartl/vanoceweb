@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Veselé Vánoce ✨ Poslední dárek</title>
+
+    <!-- Google Fonts: Playfair Display (romantické nadpisy) a Plus Jakarta Sans (čistý moderní text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS & ZÁKLADNÍ PROMĚNNÉ
+           ========================================================================== */
+        :root {
+            --bg-top: #160a10;
+            --bg-bottom: #261119;
+            --gold-primary: #e6c27a;
+            --gold-light: #f3dca2;
+            --gold-dark: #b38b45;
+            --text-cream: #faf4ec;
+            --text-muted: rgba(250, 244, 236, 0.74);
+            --glass-bg: rgba(38, 17, 25, 0.58);
+            --glass-border: rgba(230, 194, 122, 0.28);
+            --crimson-box: #7a1426;
+            --crimson-dark: #4f0a17;
+            --crimson-light: #9e1b32;
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* ==========================================================================
+           RESET & ZÁKLADNÍ ROZVRŽENÍ (MOBILE-FIRST)
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% 20%, #2c131d 0%, var(--bg-top) 60%, #10060a 100%);
+            color: var(--text-cream);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Plátno pro sněžení a oslavné konfety na pozadí */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hlavní kontejner optimalizovaný pro mobil (max 430px) */
+        .app-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 32px 20px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           FÁZE 1: ZABALENÝ DÁREK (INITIAL STATE)
+           ========================================================================== */
+        #wrapped-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #wrapped-view.is-hidden {
+            opacity: 0;
+            transform: translateY(-16px) scale(0.96);
+            pointer-events: none;
+            display: none;
+        }
+
+        .top-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--gold-primary);
+            margin-bottom: 12px;
+            opacity: 0.92;
+        }
+
+        .main-heading {
+            font-family: var(--font-serif);
+            font-size: 2.15rem;
+            font-weight: 600;
+            line-height: 1.18;
+            color: var(--text-cream);
+            margin-bottom: 14px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .intro-copy {
+            font-size: 0.96rem;
+            color: var(--text-muted);
+            max-width: 300px;
+            margin-bottom: 42px;
+        }
+
+        /* --- Interaktivní CSS Dárková Krabice --- */
+        .gift-stage {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 44px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Teplá zlatá záře za krabicí */
+        .gift-glow {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(230, 194, 122, 0.28) 0%, rgba(230, 194, 122, 0) 70%);
+            filter: blur(12px);
+            animation: pulseGlow 3.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        .gift-box {
+            position: relative;
+            width: 146px;
+            height: 124px;
+            margin-top: 24px;
+            transition: transform 0.25s ease;
+        }
+
+        .gift-stage:active .gift-box {
+            transform: scale(0.96);
+        }
+
+        /* Spodní část krabice */
+        .box-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            background: linear-gradient(145deg, var(--crimson-light) 0%, var(--crimson-box) 48%, var(--crimson-dark) 100%);
+            box-shadow:
+                0 22px 40px rgba(0, 0, 0, 0.55),
+                inset 0 1px 2px rgba(255, 255, 255, 0.2),
+                inset 0 -8px 18px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        /* Svislá zlatá stuha na těle krabice */
+        .box-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark) 0%, var(--gold-light) 45%, var(--gold-primary) 70%, var(--gold-dark) 100%);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.28);
+        }
+
+        /* Vodorovný stín pod víkem */
+        .box-body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 14px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        /* Víko krabice */
+        .box-lid {
+            position: absolute;
+            top: -18px;
+            left: -8px;
+            width: 162px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #b0203a 0%, var(--crimson-box) 60%, #5c0c1b 100%);
+            box-shadow:
+                0 8px 18px rgba(0, 0, 0, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.25);
+            z-index: 3;
+            transform-origin: center bottom;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        /* Zlatá stuha na víku */
+        .box-lid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark) 0%, var(--gold-light) 45%, var(--gold-primary) 70%, var(--gold-dark) 100%);
+        }
+
+        /* Vrstvená zlatá mašle na víku */
+        .box-bow {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 78px;
+            height: 34px;
+            z-index: 4;
+        }
+
+        .bow-loop {
+            position: absolute;
+            bottom: 0;
+            width: 38px;
+            height: 28px;
+            border-radius: 50% 50% 10% 50%;
+            border: 5px solid var(--gold-light);
+            background: linear-gradient(135deg, rgba(243, 220, 162, 0.35), rgba(179, 139, 69, 0.2));
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .bow-loop.left {
+            left: 2px;
+            transform: rotate(-18deg);
+        }
+
+        .bow-loop.right {
+            right: 2px;
+            border-radius: 50% 50% 50% 10%;
+            transform: rotate(18deg);
+        }
+
+        .bow-knot {
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 16px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Animace zatřesení před rozbalením */
+        .gift-box.is-shaking {
+            animation: anticipationShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes anticipationShake {
+            0% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(-5deg) scale(1.03); }
+            30% { transform: rotate(5deg) scale(1.04); }
+            45% { transform: rotate(-6deg) scale(1.05); }
+            60% { transform: rotate(6deg) scale(1.05); }
+            75% { transform: rotate(-3deg) scale(1.03); }
+            100% { transform: rotate(0deg) scale(1.02); }
+        }
+
+        /* Animace otevření víka */
+        .gift-box.is-opening .box-lid {
+            transform: translateY(-76px) rotate(-14deg) scale(0.95);
+            opacity: 0;
+        }
+
+        .gift-box.is-opening .box-body {
+            transform: scale(0.92);
+            opacity: 0;
+            transition: transform 0.55s ease 0.15s, opacity 0.5s ease 0.15s;
+        }
+
+        /* --- Hlavní zlaté CTA tlačítko --- */
+        .btn-gold {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 260px;
+            padding: 16px 28px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 55%, #cfa252 100%);
+            color: #240e16;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            box-shadow:
+                0 10px 28px rgba(230, 194, 122, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+            box-shadow: 0 6px 18px rgba(230, 194, 122, 0.22);
+        }
+
+        /* Jemný zlatý odlesk přes tlačítko */
+        .btn-gold::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-22deg);
+            animation: shimmer 3.2s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 60% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        /* ==========================================================================
+           FÁZE 2: ROZBALENÝ DÁREK (REVEALED STATE)
+           ========================================================================== */
+        #revealed-view {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        #revealed-view.is-visible {
+            display: flex;
+        }
+
+        /* Postupné vynoření jednotlivých bloků */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #revealed-view.animate-in .reveal-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #revealed-view.animate-in .reveal-item:nth-child(1) { transition-delay: 0.05s; }
+        #revealed-view.animate-in .reveal-item:nth-child(2) { transition-delay: 0.2s; }
+        #revealed-view.animate-in .reveal-item:nth-child(3) { transition-delay: 0.38s; }
+        #revealed-view.animate-in .reveal-item:nth-child(4) { transition-delay: 0.52s; }
+        #revealed-view.animate-in .reveal-item:nth-child(5) { transition-delay: 0.65s; }
+
+        /* Úvodní romantický vzkaz po rozbalení */
+        .reveal-header {
+            text-align: center;
+            padding: 4px 4px 6px;
+        }
+
+        .reveal-quote {
+            font-family: var(--font-serif);
+            font-size: 1.48rem;
+            font-weight: 600;
+            line-height: 1.32;
+            color: var(--text-cream);
+            margin-bottom: 10px;
+        }
+
+        .reveal-subline {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Skleněná karta (Frosted Glass) --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+        }
+
+        /* --- Hlavní herní karta: A Way Out --- */
+        .game-banner {
+            position: relative;
+            width: 100%;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 20px;
+            background:
+                radial-gradient(circle at 25% 30%, rgba(230, 194, 122, 0.22), transparent 55%),
+                radial-gradient(circle at 75% 70%, rgba(158, 27, 50, 0.35), transparent 55%),
+                linear-gradient(135deg, #1b0c12 0%, #2d141e 50%, #170a10 100%);
+            border-bottom: 1px solid rgba(230, 194, 122, 0.18);
+            overflow: hidden;
+        }
+
+        /* Jemný split-screen motiv pro A Way Out (svislá zlatá linka uprostřed) */
+        .game-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(230, 194, 122, 0.45), transparent);
+        }
+
+        /* Pokud přidáš vlastní obrázek obalu, roztáhne se přes banner */
+        .game-banner img.custom-cover {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.42;
+            z-index: 0;
+        }
+
+        .badge {
+            position: relative;
+            z-index: 1;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(230, 194, 122, 0.16);
+            border: 1px solid rgba(230, 194, 122, 0.45);
+            color: var(--gold-light);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .game-title-art {
+            position: relative;
+            z-index: 1;
+            font-family: var(--font-serif);
+            font-size: 2.35rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6));
+        }
+
+        .game-card-body {
+            padding: 18px 20px 22px;
+        }
+
+        .game-description {
+            font-size: 0.94rem;
+            color: var(--text-cream);
+            opacity: 0.92;
+            line-height: 1.62;
+        }
+
+        /* --- Interaktivní slideshow (sdílené styly pro A Way Out i Castle Crashers) --- */
+        #awo-slideshow {
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s,
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+        }
+
+        #revealed-view.animate-in #awo-slideshow {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #cc-slideshow {
+            margin: 14px 0 16px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+        }
+
+        #bonus-panel.is-expanded #cc-slideshow {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slideshow-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(230, 194, 122, 0.28);
+            background: #190b11;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        }
+
+        .slideshow-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .slideshow-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slideshow-track:focus-visible {
+            outline: 2px solid var(--gold-primary);
+            outline-offset: -2px;
+        }
+
+        .slideshow-slide {
+            position: relative;
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        .slideshow-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .slideshow-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 44px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 25% 25%, rgba(230, 194, 122, 0.16), transparent 60%),
+                linear-gradient(135deg, #240e16 0%, #361522 52%, #1b0a11 100%);
+        }
+
+        .slideshow-fallback[hidden] {
+            display: none;
+        }
+
+        .slideshow-fallback::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px dashed rgba(230, 194, 122, 0.32);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .slideshow-fallback-icon {
+            color: var(--gold-primary);
+            opacity: 0.85;
+            flex-shrink: 0;
+        }
+
+        .slideshow-fallback-path {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            background: rgba(22, 10, 16, 0.55);
+            border: 1px solid rgba(230, 194, 122, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            word-break: break-all;
+        }
+
+        .slideshow-fallback-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .slideshow-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(230, 194, 122, 0.35);
+            background: rgba(22, 10, 16, 0.62);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: var(--gold-light);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.86;
+            transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
+        }
+
+        .slideshow-arrow--prev {
+            left: 8px;
+        }
+
+        .slideshow-arrow--next {
+            right: 8px;
+        }
+
+        .slideshow-arrow:active {
+            transform: translateY(-50%) scale(0.92);
+            opacity: 1;
+            background: rgba(38, 17, 25, 0.85);
+        }
+
+        .slideshow-arrow:focus-visible {
+            outline: 2px solid var(--gold-primary);
+            outline-offset: 2px;
+        }
+
+        .slideshow-caption {
+            margin-top: 10px;
+            min-height: 1.45em;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: opacity 0.2s ease;
+        }
+
+        .slideshow-caption[hidden] {
+            display: none;
+        }
+
+        .slideshow-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .slideshow-dot {
+            min-width: 26px;
+            min-height: 26px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .slideshow-dot:focus-visible {
+            outline: 2px solid var(--gold-primary);
+            outline-offset: 1px;
+            border-radius: 999px;
+        }
+
+        .slideshow-dot-pip {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(250, 244, 236, 0.28);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.25s ease,
+                        box-shadow 0.25s ease;
+        }
+
+        .slideshow-dot.is-active .slideshow-dot-pip {
+            width: 20px;
+            background: var(--gold-primary);
+            box-shadow: 0 0 8px rgba(230, 194, 122, 0.45);
+        }
+
+        /* --- Sekce pro Bonus (Castle Crashers) --- */
+        .bonus-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            border: 1px dashed rgba(230, 194, 122, 0.45);
+            background: rgba(230, 194, 122, 0.08);
+            color: var(--gold-light);
+            font-family: var(--font-sans);
+            font-size: 0.93rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+        }
+
+        .bonus-trigger:active {
+            transform: scale(0.98);
+        }
+
+        .bonus-trigger.is-opened {
+            border-style: solid;
+            border-color: rgba(230, 194, 122, 0.35);
+            background: rgba(230, 194, 122, 0.12);
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .bonus-chevron {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s ease;
+        }
+
+        .bonus-trigger.is-opened .bonus-chevron {
+            transform: rotate(180deg);
+        }
+
+        .bonus-content-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .bonus-content-wrapper.is-expanded {
+            grid-template-rows: 1fr;
+        }
+
+        .bonus-content-inner {
+            overflow: hidden;
+        }
+
+        .bonus-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-top: none;
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            padding: 20px;
+        }
+
+        .bonus-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .bonus-title {
+            font-family: var(--font-serif);
+            font-size: 1.42rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .badge-soft {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(250, 244, 236, 0.08);
+            border: 1px solid rgba(250, 244, 236, 0.22);
+            color: var(--text-cream);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* --- Romantický vánoční voucher v patičce --- */
+        .voucher-card {
+            position: relative;
+            padding: 24px 22px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(230, 194, 122, 0.12) 0%, rgba(38, 17, 25, 0.72) 100%);
+            border: 1.5px dashed rgba(230, 194, 122, 0.55);
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .voucher-icon {
+            font-size: 1.35rem;
+            margin-bottom: 6px;
+        }
+
+        .voucher-title {
+            font-family: var(--font-serif);
+            font-size: 1.24rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+        }
+
+        .voucher-details {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .voucher-divider {
+            width: 48px;
+            height: 1px;
+            background: rgba(230, 194, 122, 0.4);
+            margin: 0 auto 14px;
+        }
+
+        .voucher-signature {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.08rem;
+            color: var(--text-cream);
+        }
+
+        /* --- Nenápadné tlačítko pro přehrání animace znovu --- */
+        .rewrap-area {
+            text-align: center;
+            padding-top: 6px;
+        }
+
+        .btn-rewrap {
+            background: transparent;
+            border: none;
+            color: rgba(250, 244, 236, 0.45);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .btn-rewrap:hover,
+        .btn-rewrap:active {
+            color: var(--gold-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Plátno pro jemné sněžení a slavnostní zlaté konfety -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <main class="app-container">
+
+        <!-- =================================================================
+             FÁZE 1: ZABALENÝ DÁREK (UPRAVITELNÉ ÚVODNÍ TEXTY)
+             ================================================================= -->
+        <section id="wrapped-view" aria-label="Zabalený vánoční dárek">
+            <span class="top-label">VESELÉ VÁNOCE</span>
+            <h1 class="main-heading">Ještě jedna poslední věc...</h1>
+            <p class="intro-copy">Nechal jsem si na konec něco, co si rozbalíš až tady.</p>
+
+            <!-- Interaktivní krabice -->
+            <div class="gift-stage" id="gift-trigger" role="button" tabindex="0" aria-label="Rozbalit vánoční dárek">
+                <div class="gift-glow"></div>
+                <div class="gift-box" id="gift-box">
+                    <div class="box-lid">
+                        <div class="box-bow">
+                            <div class="bow-loop left"></div>
+                            <div class="bow-loop right"></div>
+                            <div class="bow-knot"></div>
+                        </div>
+                    </div>
+                    <div class="box-body"></div>
+                </div>
+            </div>
+
+            <!-- Hlavní tlačítko pro rozbalení -->
+            <button type="button" class="btn-gold" id="unwrap-btn">
+                <span>Rozbalit dárek</span>
+                <span aria-hidden="true">✨</span>
+            </button>
+        </section>
+
+        <!-- =================================================================
+             FÁZE 2: ROZBALENÝ DÁREK (UPRAVITELNÝ OBSAH A HRY)
+             ================================================================= -->
+        <section id="revealed-view" aria-label="Odhalený vánoční dárek">
+
+            <!-- 1. Úvodní romantický vzkaz -->
+            <header class="reveal-header reveal-item">
+                <span class="top-label">PRO NÁS DVA</span>
+                <h2 class="reveal-quote">
+                    A jako poslední věc k Vánocům jsem koupil tuhle hru, abychom si ji mohli společně zahrát na Xboxu.
+                </h2>
+                <p class="reveal-subline">
+                    Těším se na naše společné večery, kdy nikam nemusíme spěchat.
+                </p>
+            </header>
+
+            <!-- 2. Hlavní herní karta: A Way Out -->
+            <article class="glass-card reveal-item">
+                <div class="game-banner">
+                    <!--
+                        VOLITELNÝ OBRÁZEK OBALU HRY:
+                        Pokud chceš na pozadí banneru přidat vlastní lokální obrázek (např. a-way-out.jpg),
+                        stačí odkomentovat řádek níže a nahrát soubor do stejné složky:
+                    -->
+                    <!-- <img src="a-way-out.jpg" alt="A Way Out" class="custom-cover"> -->
+
+                    <span class="badge">XBOX CO-OP PRO DVA</span>
+                    <div class="game-title-art">A Way Out</div>
+                </div>
+                <div class="game-card-body">
+                    <div class="slideshow" id="awo-slideshow" role="region" aria-roledescription="carousel" aria-label="Ukázky ze hry A Way Out">
+                        <div class="slideshow-viewport">
+                            <div class="slideshow-track" id="awo-track" tabindex="0"></div>
+                            <button type="button" class="slideshow-arrow slideshow-arrow--prev" id="awo-prev" aria-label="Předchozí obrázek">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                            <button type="button" class="slideshow-arrow slideshow-arrow--next" id="awo-next" aria-label="Další obrázek">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="slideshow-caption" id="awo-caption" aria-live="polite"></p>
+                        <div class="slideshow-dots" id="awo-dots" aria-label="Výběr obrázku"></div>
+                    </div>
+                    <p class="game-description">
+                        Příběhová kooperační hra dělaná čistě pro dva. Budeme muset táhnout za jeden provaz – doslova od prvního útěku až do konce.
+                    </p>
+                </div>
+            </article>
+
+            <!-- 3. Interaktivní Bonus: Castle Crashers -->
+            <div class="reveal-item">
+                <button type="button" class="bonus-trigger" id="bonus-btn" aria-expanded="false" aria-controls="bonus-panel">
+                    <span>✨ A ještě jeden malý bonus navíc (klikni)</span>
+                    <span class="bonus-chevron" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </span>
+                </button>
+
+                <div class="bonus-content-wrapper" id="bonus-panel">
+                    <div class="bonus-content-inner">
+                        <div class="bonus-card">
+                            <div class="bonus-header-row">
+                                <h3 class="bonus-title">Castle Crashers</h3>
+                                <span class="badge-soft">BONUS NA ZKOUŠKU</span>
+                            </div>
+                            <div class="slideshow" id="cc-slideshow" role="region" aria-roledescription="carousel" aria-label="Ukázky ze hry Castle Crashers">
+                                <div class="slideshow-viewport">
+                                    <div class="slideshow-track" id="cc-track" tabindex="0"></div>
+                                    <button type="button" class="slideshow-arrow slideshow-arrow--prev" id="cc-prev" aria-label="Předchozí obrázek">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="15 18 9 12 15 6"></polyline>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="slideshow-arrow slideshow-arrow--next" id="cc-next" aria-label="Další obrázek">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="9 18 15 12 9 6"></polyline>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="slideshow-caption" id="cc-caption" aria-live="polite"></p>
+                                <div class="slideshow-dots" id="cc-dots" aria-label="Výběr obrázku"></div>
+                            </div>
+                            <p class="game-description">
+                                Barevná bláznivá mlátička na vypnutí hlavy. Sám nevím, jestli nás to úplně chytne, ale za zkoušku a trochu chaosu u jedné obrazovky to stojí.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Romantický vánoční voucher -->
+            <aside class="voucher-card reveal-item">
+                <div class="voucher-icon" aria-hidden="true">🎄</div>
+                <h3 class="voucher-title">Poukaz na společné herní večery</h3>
+                <p class="voucher-details">
+                    Deka, něco dobrého k jídlu a čas jen pro nás dva v ceně.
+                </p>
+                <div class="voucher-divider"></div>
+                <p class="voucher-signature">Veselé Vánoce, lásko ❤️</p>
+            </aside>
+
+            <!-- 5. Nenápadné tlačítko pro opětovné zabalení -->
+            <div class="rewrap-area reveal-item">
+                <button type="button" class="btn-rewrap" id="rewrap-btn">
+                    ↺ Znovu zabalit
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        /* ==========================================================================
+           INTERAKCE A ANIMACE ROZBALENÍ DÁRKU
+           ========================================================================== */
+        (function () {
+            /* ======================================================================
+               UPRAVITELNÁ DATA PRO SLIDESHOW (A WAY OUT & CASTLE CRASHERS)
+               Obrázky vlož do složky ./images/ (doporučený poměr stran 16:9).
+               Popisek (caption) je volitelný – nech prázdný string, pokud ho nechceš.
+               ====================================================================== */
+            const AWO_SLIDES = [
+                {
+                    src: './images/awo-1.jpg',
+                    alt: 'A Way Out – ukázka 1',
+                    caption: 'Společný útěk, kde se bez sebe neobejdeme'
+                },
+                {
+                    src: './images/awo-2.jpg',
+                    alt: 'A Way Out – ukázka 2',
+                    caption: 'Split-screen příběh dělaný čistě pro dva'
+                },
+                {
+                    src: './images/awo-3.jpg',
+                    alt: 'A Way Out – ukázka 3',
+                    caption: 'Akce, napětí i chvíle jen na vydechnutí'
+                }
+            ];
+
+            const CC_SLIDES = [
+                {
+                    src: './images/cc-1.jpg',
+                    alt: 'Castle Crashers – ukázka 1',
+                    caption: 'Barevná co-op mlátička u jedné obrazovky'
+                },
+                {
+                    src: './images/cc-2.jpg',
+                    alt: 'Castle Crashers – ukázka 2',
+                    caption: 'Rytíři, magie a trochu zdravého chaosu'
+                },
+                {
+                    src: './images/cc-3.jpg',
+                    alt: 'Castle Crashers – ukázka 3',
+                    caption: 'Ideální na večerní vypnutí hlavy'
+                }
+            ];
+
+            const SLIDESHOW_AUTOPLAY_MS = 4500;
+
+            const wrappedView = document.getElementById('wrapped-view');
+            const revealedView = document.getElementById('revealed-view');
+            const giftTrigger = document.getElementById('gift-trigger');
+            const giftBox = document.getElementById('gift-box');
+            const unwrapBtn = document.getElementById('unwrap-btn');
+            const bonusBtn = document.getElementById('bonus-btn');
+            const bonusPanel = document.getElementById('bonus-panel');
+            const rewrapBtn = document.getElementById('rewrap-btn');
+
+            let isUnwrapping = false;
+            let unwrapShakeTimer = null;
+            let unwrapRevealTimer = null;
+
+            function isSafeImageSrc(src) {
+                if (typeof src !== 'string') return false;
+                const trimmed = src.trim();
+                if (!trimmed) return false;
+                if (/^(javascript|vbscript|data):/i.test(trimmed)) return false;
+                return true;
+            }
+
+            function createPlaceholderIcon() {
+                const svgNS = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(svgNS, 'svg');
+                svg.setAttribute('class', 'slideshow-fallback-icon');
+                svg.setAttribute('width', '28');
+                svg.setAttribute('height', '28');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '1.6');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                svg.setAttribute('aria-hidden', 'true');
+
+                const rect = document.createElementNS(svgNS, 'rect');
+                rect.setAttribute('x', '3');
+                rect.setAttribute('y', '4');
+                rect.setAttribute('width', '18');
+                rect.setAttribute('height', '16');
+                rect.setAttribute('rx', '2');
+
+                const circle = document.createElementNS(svgNS, 'circle');
+                circle.setAttribute('cx', '8.5');
+                circle.setAttribute('cy', '9.5');
+                circle.setAttribute('r', '1.5');
+
+                const polyline = document.createElementNS(svgNS, 'polyline');
+                polyline.setAttribute('points', '21 15 16 10 5 20');
+
+                svg.appendChild(rect);
+                svg.appendChild(circle);
+                svg.appendChild(polyline);
+                return svg;
+            }
+
+            /**
+             * Znovupoužitelný ovladač slideshow (nativní scroll-snap, tečky, šipky,
+             * bezpečný fallback při chybějícím souboru a zastavení autoplay při interakci).
+             */
+            function createSlideshow({ root, track, prevBtn, nextBtn, captionEl, dotsEl, slides, autoplayMs }) {
+                let currentSlide = 0;
+                let autoplayTimer = null;
+                let autoplayDisabledByUser = false;
+                let isActive = false;
+                let scrollRafPending = false;
+                const dotButtons = [];
+                const hasAnyCaption = slides.some((s) => Boolean(s.caption && s.caption.trim()));
+
+                function updateUI() {
+                    dotButtons.forEach((btn, idx) => {
+                        const isCurrent = idx === currentSlide;
+                        btn.classList.toggle('is-active', isCurrent);
+                        if (isCurrent) {
+                            btn.setAttribute('aria-current', 'true');
+                        } else {
+                            btn.removeAttribute('aria-current');
+                        }
+                    });
+
+                    if (hasAnyCaption) {
+                        const slide = slides[currentSlide];
+                        captionEl.textContent = (slide && slide.caption) ? slide.caption : '';
+                    }
+                }
+
+                function goToSlide(index, smooth = true) {
+                    if (slides.length === 0) return;
+                    const total = slides.length;
+                    currentSlide = ((index % total) + total) % total;
+                    updateUI();
+
+                    if (track.clientWidth > 0) {
+                        track.scrollTo({
+                            left: currentSlide * track.clientWidth,
+                            behavior: smooth ? 'smooth' : 'auto'
+                        });
+                    }
+                }
+
+                function stopAutoplay() {
+                    if (autoplayTimer !== null) {
+                        clearInterval(autoplayTimer);
+                        autoplayTimer = null;
+                    }
+                }
+
+                function stopAutoplayPermanently() {
+                    autoplayDisabledByUser = true;
+                    stopAutoplay();
+                }
+
+                function startAutoplay() {
+                    if (!isActive || autoplayDisabledByUser || slides.length <= 1 || autoplayTimer !== null) {
+                        return;
+                    }
+                    autoplayTimer = setInterval(() => {
+                        if (document.hidden || !isActive || autoplayDisabledByUser) return;
+                        goToSlide(currentSlide + 1, true);
+                    }, autoplayMs);
+                }
+
+                function build() {
+                    track.textContent = '';
+                    dotsEl.textContent = '';
+                    dotButtons.length = 0;
+
+                    if (!hasAnyCaption) {
+                        captionEl.hidden = true;
+                    }
+
+                    slides.forEach((slide, index) => {
+                        const slideEl = document.createElement('div');
+                        slideEl.className = 'slideshow-slide';
+
+                        const fallbackEl = document.createElement('div');
+                        fallbackEl.className = 'slideshow-fallback';
+                        fallbackEl.hidden = true;
+
+                        const pathLabel = document.createElement('span');
+                        pathLabel.className = 'slideshow-fallback-path';
+                        pathLabel.textContent = 'Chybí ' + (slide.src || '(nenastavená cesta)');
+
+                        const hintLabel = document.createElement('span');
+                        hintLabel.className = 'slideshow-fallback-hint';
+                        hintLabel.textContent = 'Obrázek zatím není ve složce';
+
+                        fallbackEl.appendChild(createPlaceholderIcon());
+                        fallbackEl.appendChild(pathLabel);
+                        fallbackEl.appendChild(hintLabel);
+                        slideEl.appendChild(fallbackEl);
+
+                        if (isSafeImageSrc(slide.src)) {
+                            const img = document.createElement('img');
+                            img.className = 'slideshow-img';
+                            img.alt = slide.alt || '';
+                            img.draggable = false;
+                            img.addEventListener('error', () => {
+                                img.hidden = true;
+                                img.remove();
+                                fallbackEl.hidden = false;
+                            });
+                            img.src = slide.src;
+                            slideEl.appendChild(img);
+                        } else {
+                            fallbackEl.hidden = false;
+                        }
+
+                        track.appendChild(slideEl);
+
+                        const dotBtn = document.createElement('button');
+                        dotBtn.type = 'button';
+                        dotBtn.className = 'slideshow-dot';
+                        dotBtn.setAttribute('aria-label', `Obrázek ${index + 1} z ${slides.length}`);
+
+                        const pip = document.createElement('span');
+                        pip.className = 'slideshow-dot-pip';
+                        pip.setAttribute('aria-hidden', 'true');
+                        dotBtn.appendChild(pip);
+
+                        dotBtn.addEventListener('click', () => {
+                            stopAutoplayPermanently();
+                            goToSlide(index, true);
+                        });
+
+                        dotButtons.push(dotBtn);
+                        dotsEl.appendChild(dotBtn);
+                    });
+
+                    updateUI();
+                }
+
+                build();
+
+                prevBtn.addEventListener('click', () => {
+                    stopAutoplayPermanently();
+                    goToSlide(currentSlide - 1, true);
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    stopAutoplayPermanently();
+                    goToSlide(currentSlide + 1, true);
+                });
+
+                // Zastavit autoplay natrvalo při vlastním swipu / tažení / kolečku myši
+                track.addEventListener('pointerdown', stopAutoplayPermanently, { passive: true });
+                track.addEventListener('touchstart', stopAutoplayPermanently, { passive: true });
+                track.addEventListener('wheel', stopAutoplayPermanently, { passive: true });
+
+                root.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        stopAutoplayPermanently();
+                        goToSlide(currentSlide - 1, true);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        stopAutoplayPermanently();
+                        goToSlide(currentSlide + 1, true);
+                    }
+                });
+
+                track.addEventListener('scroll', () => {
+                    if (scrollRafPending) return;
+                    scrollRafPending = true;
+                    requestAnimationFrame(() => {
+                        scrollRafPending = false;
+                        const slideWidth = track.clientWidth;
+                        if (slideWidth <= 0 || slides.length === 0) return;
+                        const rawIndex = Math.round(track.scrollLeft / slideWidth);
+                        const clampedIndex = Math.max(0, Math.min(slides.length - 1, rawIndex));
+                        if (clampedIndex !== currentSlide) {
+                            currentSlide = clampedIndex;
+                            updateUI();
+                        }
+                    });
+                }, { passive: true });
+
+                return {
+                    activate() {
+                        isActive = true;
+                        startAutoplay();
+                    },
+                    deactivate() {
+                        isActive = false;
+                        stopAutoplay();
+                    },
+                    reset() {
+                        isActive = false;
+                        autoplayDisabledByUser = false;
+                        stopAutoplay();
+                        currentSlide = 0;
+                        track.scrollTo({ left: 0, behavior: 'auto' });
+                        track.scrollLeft = 0;
+                        updateUI();
+                    },
+                    snapToStart() {
+                        currentSlide = 0;
+                        track.scrollLeft = 0;
+                        updateUI();
+                    },
+                    realign() {
+                        if (isActive && track.clientWidth > 0) {
+                            track.scrollTo({
+                                left: currentSlide * track.clientWidth,
+                                behavior: 'auto'
+                            });
+                        }
+                    }
+                };
+            }
+
+            const awoCarousel = createSlideshow({
+                root: document.getElementById('awo-slideshow'),
+                track: document.getElementById('awo-track'),
+                prevBtn: document.getElementById('awo-prev'),
+                nextBtn: document.getElementById('awo-next'),
+                captionEl: document.getElementById('awo-caption'),
+                dotsEl: document.getElementById('awo-dots'),
+                slides: AWO_SLIDES,
+                autoplayMs: SLIDESHOW_AUTOPLAY_MS
+            });
+
+            const ccCarousel = createSlideshow({
+                root: document.getElementById('cc-slideshow'),
+                track: document.getElementById('cc-track'),
+                prevBtn: document.getElementById('cc-prev'),
+                nextBtn: document.getElementById('cc-next'),
+                captionEl: document.getElementById('cc-caption'),
+                dotsEl: document.getElementById('cc-dots'),
+                slides: CC_SLIDES,
+                autoplayMs: SLIDESHOW_AUTOPLAY_MS
+            });
+
+            /**
+             * Spustí sekvenci rozbalení:
+             * 1. Zatřesení krabicí (anticipation)
+             * 2. Otevření víka + výbuch zlatých konfet na plátně
+             * 3. Plynulé zobrazení odhaleného dárku a spuštění slideshow A Way Out
+             */
+            function triggerUnwrap() {
+                if (isUnwrapping) return;
+                isUnwrapping = true;
+
+                // 1. Krátké zatřesení krabicí
+                giftBox.classList.add('is-shaking');
+
+                unwrapShakeTimer = setTimeout(() => {
+                    unwrapShakeTimer = null;
+                    giftBox.classList.remove('is-shaking');
+                    giftBox.classList.add('is-opening');
+
+                    // 2. Výbuch konfet ze středu krabice
+                    const rect = giftBox.getBoundingClientRect();
+                    const originX = rect.left + rect.width / 2;
+                    const originY = rect.top + rect.height / 2;
+                    spawnConfettiBurst(originX, originY);
+
+                    // 3. Přechod na rozbalený obsah
+                    unwrapRevealTimer = setTimeout(() => {
+                        unwrapRevealTimer = null;
+                        wrappedView.classList.add('is-hidden');
+                        revealedView.classList.add('is-visible');
+
+                        // Ujistit se, že obě slideshow začínají čistě na prvním slidu
+                        awoCarousel.snapToStart();
+                        ccCarousel.snapToStart();
+
+                        // Malé zpoždění pro spuštění CSS transition na dětech
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                revealedView.classList.add('animate-in');
+                                awoCarousel.activate();
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            });
+                        });
+                    }, 480);
+                }, 460);
+            }
+
+            /**
+             * Vrátí stránku zpět do zabaleného stavu, aby si animaci mohla pustit znovu
+             */
+            function resetGift() {
+                isUnwrapping = false;
+
+                if (unwrapShakeTimer !== null) {
+                    clearTimeout(unwrapShakeTimer);
+                    unwrapShakeTimer = null;
+                }
+                if (unwrapRevealTimer !== null) {
+                    clearTimeout(unwrapRevealTimer);
+                    unwrapRevealTimer = null;
+                }
+
+                // Vrátit obě slideshow na první slide a zastavit autoplay ještě před skrytím
+                awoCarousel.reset();
+                ccCarousel.reset();
+
+                // Zavřít bonus panel, pokud byl otevřený
+                bonusBtn.classList.remove('is-opened');
+                bonusBtn.setAttribute('aria-expanded', 'false');
+                bonusPanel.classList.remove('is-expanded');
+
+                // Skrýt rozbalený obsah
+                revealedView.classList.remove('animate-in');
+                revealedView.classList.remove('is-visible');
+
+                // Resetovat krabici
+                giftBox.classList.remove('is-shaking', 'is-opening');
+                wrappedView.classList.remove('is-hidden');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Ovládání rozbalení kliknutím na krabici i na tlačítko
+            giftTrigger.addEventListener('click', triggerUnwrap);
+            giftTrigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerUnwrap();
+                }
+            });
+            unwrapBtn.addEventListener('click', triggerUnwrap);
+
+            // Rozbalení/sbalení bonusu (Castle Crashers)
+            bonusBtn.addEventListener('click', () => {
+                const isOpen = bonusPanel.classList.toggle('is-expanded');
+                bonusBtn.classList.toggle('is-opened', isOpen);
+                bonusBtn.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) {
+                    ccCarousel.activate();
+                    ccCarousel.realign();
+                } else {
+                    ccCarousel.deactivate();
+                }
+            });
+
+            // Znovu zabalit
+            rewrapBtn.addEventListener('click', resetGift);
+
+            /* ==========================================================================
+               HTML5 CANVAS: JEMNÉ SNĚŽENÍ + ZLATÉ KONFETY
+               ========================================================================== */
+            const canvas = document.getElementById('fx-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            const snowflakes = [];
+            const confetti = [];
+            const SNOW_COUNT = 42;
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function initSnow() {
+                snowflakes.length = 0;
+                for (let i = 0; i < SNOW_COUNT; i++) {
+                    snowflakes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 2.4 + 0.8,
+                        speedY: Math.random() * 0.45 + 0.2,
+                        drift: Math.random() * Math.PI * 2,
+                        driftSpeed: Math.random() * 0.012 + 0.004,
+                        opacity: Math.random() * 0.45 + 0.15
+                    });
+                }
+            }
+
+            /**
+             * Vytvoří slavnostní výbuch teplých zlatých a krémových konfet
+             */
+            function spawnConfettiBurst(originX, originY) {
+                const colors = ['#f3dca2', '#e6c27a', '#faf4ec', '#d4a24c', '#c94a62'];
+                const count = 65;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 6.5 + 2.5;
+                    confetti.push({
+                        x: originX,
+                        y: originY,
+                        vx: Math.cos(angle) * velocity,
+                        vy: Math.sin(angle) * velocity - 3.2,
+                        size: Math.random() * 5 + 3,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.2,
+                        life: 1,
+                        decay: Math.random() * 0.012 + 0.008
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // 1. Kreslení sněhových vloček
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const f = snowflakes[i];
+                    f.y += f.speedY;
+                    f.drift += f.driftSpeed;
+                    f.x += Math.sin(f.drift) * 0.35;
+
+                    if (f.y > height + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * width;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(250, 244, 236, ${f.opacity})`;
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = 'rgba(243, 220, 162, 0.5)';
+                    ctx.fill();
+                }
+
+                // Reset stínu pro konfety
+                ctx.shadowBlur = 0;
+
+                // 2. Kreslení a fyzika konfet
+                for (let i = confetti.length - 1; i >= 0; i--) {
+                    const p = confetti[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.12; // jemná gravitace
+                    p.vx *= 0.985; // odpor vzduchu
+                    p.rotation += p.rotSpeed;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        confetti.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                awoCarousel.realign();
+                ccCarousel.realign();
+            });
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                initSnow();
+                animate();
+            });
+        })();
+    </script>
+</body>
+</html>
